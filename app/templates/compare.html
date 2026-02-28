@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Documents - LegalCheck{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto animate-fade-in">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Compare Documents</h1>
+        <p class="mt-2 text-slate-600 dark:text-slate-400">Select two analyzed documents to compare side-by-side</p>
+    </div>
+
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6">
+        <div class="grid grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Document 1</label>
+                <select id="doc1-select" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary">
+                    <option value="">Select document...</option>
+                    {% for doc in documents %}
+                        <option value="{{ doc.id }}">{{ doc.original_filename }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Document 2</label>
+                <select id="doc2-select" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary">
+                    <option value="">Select document...</option>
+                    {% for doc in documents %}
+                        <option value="{{ doc.id }}">{{ doc.original_filename }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button id="compare-btn" disabled class="mt-6 w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            Compare Documents
+        </button>
+
+        <div id="comparison-result" class="mt-8 hidden">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Comparison Results</h3>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-900/50">
+                    <h4 id="doc1-name" class="font-medium text-slate-900 dark:text-white mb-2"></h4>
+                    <dl class="space-y-2 text-sm">
+                        <div>
+                            <dt class="text-slate-500 dark:text-slate-400">Total Clauses:</dt>
+                            <dd id="doc1-clauses" class="font-medium text-slate-900 dark:text-white"></dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500 dark:text-slate-400">Risk Distribution:</dt>
+                            <dd id="doc1-risk" class="space-y-1 text-slate-700 dark:text-slate-300"></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-900/50">
+                    <h4 id="doc2-name" class="font-medium text-slate-900 dark:text-white mb-2"></h4>
+                    <dl class="space-y-2 text-sm">
+                        <div>
+                            <dt class="text-slate-500 dark:text-slate-400">Total Clauses:</dt>
+                            <dd id="doc2-clauses" class="font-medium text-slate-900 dark:text-white"></dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500 dark:text-slate-400">Risk Distribution:</dt>
+                            <dd id="doc2-risk" class="space-y-1 text-slate-700 dark:text-slate-300"></dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+const doc1Select = document.getElementById('doc1-select');
+const doc2Select = document.getElementById('doc2-select');
+const compareBtn = document.getElementById('compare-btn');
+const resultDiv = document.getElementById('comparison-result');
+
+function updateCompareButton() {
+    compareBtn.disabled = !doc1Select.value || !doc2Select.value || doc1Select.value === doc2Select.value;
+}
+
+doc1Select.addEventListener('change', updateCompareButton);
+doc2Select.addEventListener('change', updateCompareButton);
+
+compareBtn.addEventListener('click', async () => {
+    const response = await fetch('/api/compare', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            doc1_id: doc1Select.value,
+            doc2_id: doc2Select.value
+        })
+    });
+
+    const data = await response.json();
+    
+    document.getElementById('doc1-name').textContent = data.doc1.filename;
+    document.getElementById('doc1-clauses').textContent = data.doc1.total_clauses;
+    document.getElementById('doc1-risk').innerHTML = `
+        <div>Low: ${data.doc1.risk_levels.low}</div>
+        <div>Medium: ${data.doc1.risk_levels.medium}</div>
+        <div>High: ${data.doc1.risk_levels.high}</div>
+        <div>Critical: ${data.doc1.risk_levels.critical}</div>
+    `;
+
+    document.getElementById('doc2-name').textContent = data.doc2.filename;
+    document.getElementById('doc2-clauses').textContent = data.doc2.total_clauses;
+    document.getElementById('doc2-risk').innerHTML = `
+        <div>Low: ${data.doc2.risk_levels.low}</div>
+        <div>Medium: ${data.doc2.risk_levels.medium}</div>
+        <div>High: ${data.doc2.risk_levels.high}</div>
+        <div>Critical: ${data.doc2.risk_levels.critical}</div>
+    `;
+
+    resultDiv.classList.remove('hidden');
+});
+</script>
+{% endblock %}

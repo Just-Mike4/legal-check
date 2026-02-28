@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>{% block title %}LegalCheck - AI-Powered Legal Document Analysis{% endblock %}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        .blur-nav {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(19, 127, 236, 0.15) 0%, transparent 70%);
+        }
+        /* Hamburger menu animation */
+        .hamburger {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 3px;
+            margin: 4px 0;
+            background: #1e293b; /* dark slate color */
+            border-radius: 2px;
+            transition: all 0.4s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        .dark .hamburger span {
+            background: #f1f5f9; /* light color for dark mode */
+        }
+        .hamburger.active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+        .mobile-nav {
+            display: none;
+            position: absolute;
+            top: 80px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            animation: slideDown 0.5s ease;
+        }
+        .dark .mobile-nav {
+            background: #0f172a;
+        }
+        .mobile-nav.show {
+            display: block;
+        }
+        @keyframes slideDown {
+            0% {transform: translateY(-40px); opacity: 0;}
+            100% {transform: translateY(0); opacity: 1;}
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display transition-colors duration-300">
+    <!-- Header / Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-primary/10 blur-nav bg-background-light/80 dark:bg-background-dark/80">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <a href="{{ url_for('public.landing') }}" class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="material-icons text-white">gavel</span>
+                    </div>
+                    <span class="text-xl font-800 tracking-tight text-slate-900 dark:text-white uppercase">Legal<span class="text-primary">Check</span></span>
+                </a>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-8">
+                {% if current_user.is_authenticated %}
+                    <a class="text-sm font-medium hover:text-primary transition-colors {% if request.endpoint == 'api.dashboard' %}text-primary{% endif %}" href="{{ url_for('api.dashboard') }}">Dashboard</a>
+                    <a class="text-sm font-medium hover:text-primary transition-colors {% if request.endpoint == 'api.compare' %}text-primary{% endif %}" href="{{ url_for('api.compare') }}">Compare</a>
+                {% else %}
+                    <a class="text-sm font-medium hover:text-primary transition-colors" href="{{ url_for('public.how_it_works') }}">How it works</a>
+                    <a class="text-sm font-medium hover:text-primary transition-colors" href="{{ url_for('public.sample') }}">Sample</a>
+                {% endif %}
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="{{ url_for('public.contact') }}">Contact</a>
+                <a class="text-sm font-medium hover:text-yellow-500 transition-colors flex items-center gap-1" href="https://buymeacoffee.com/aimike" target="_blank" rel="noopener">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" class="inline"><path fill="#FFDD00" d="M17.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0V6h-1a1 1 0 0 1 0-2h1V3a1 1 0 0 1 1-1zm-7.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0V6h-1a1 1 0 0 1 0-2h1V3a1 1 0 0 1 1-1zm7.5 7a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0v-1h-1a1 1 0 0 1 0-2h1v-1a1 1 0 0 1 1-1zm-7.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0v-1h-1a1 1 0 0 1 0-2h1v-1a1 1 0 0 1 1-1z"/></svg>
+                    Buy Me a Coffee
+                </a>
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;">
+                    <button type="submit" class="text-sm font-medium hover:text-red-500 transition-colors bg-transparent border-0 cursor-pointer ml-2">Logout</button>
+                </form>
+                {% endif %}
+            </nav>
+
+            <!-- Hamburger for mobile -->
+            <div class="md:hidden">
+                <div class="hamburger" id="hamburger-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile nav menu -->
+        <div class="mobile-nav" id="mobile-nav">
+            {% if current_user.is_authenticated %}
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('api.dashboard') }}">Dashboard</a>
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('api.compare') }}">Compare</a>
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('public.contact') }}">Contact</a>
+                <a class="block px-6 py-4 text-lg font-medium hover:text-yellow-500 transition-colors flex items-center gap-1" href="https://buymeacoffee.com/aimike" target="_blank" rel="noopener">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" class="inline"><path fill="#FFDD00" d="M17.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0V6h-1a1 1 0 0 1 0-2h1V3a1 1 0 0 1 1-1zm-7.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0V6h-1a1 1 0 0 1 0-2h1V3a1 1 0 0 1 1-1zm7.5 7a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0v-1h-1a1 1 0 0 1 0-2h1v-1a1 1 0 0 1 1-1zm-7.5 2a1 1 0 0 1 1 1v1h1a1 1 0 0 1 0 2h-1v1a1 1 0 0 1-2 0v-1h-1a1 1 0 0 1 0-2h1v-1a1 1 0 0 1 1-1z"/></svg>
+                    Buy Me a Coffee
+                </a>
+                <form action="{{ url_for('auth.logout') }}" method="POST">
+                    <button type="submit" class="block w-full text-left px-6 py-4 text-lg font-medium hover:text-red-500 transition-colors bg-transparent border-0 cursor-pointer">Sign Out</button>
+                </form>
+            {% else %}
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('auth.login') }}">Login</a>
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('public.sample') }}">Sample</a>
+                <a class="block px-6 py-4 text-lg font-medium hover:text-primary transition-colors" href="{{ url_for('public.contact') }}">Contact</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-6 mt-24">
+                {% for category, message in messages %}
+                    <div class="rounded-xl p-4 mb-4 border {% if category == 'error' %}bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200{% elif category == 'success' %}bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200{% else %}bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200{% endif %}">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                {% if category == 'error' %}
+                                    <span class="material-icons text-red-500">error</span>
+                                {% else %}
+                                    <span class="material-icons text-green-500">check_circle</span>
+                                {% endif %}
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium">
+                                    {{ message }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="{% block main_class %}pt-24 pb-12 max-w-7xl mx-auto px-6{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 pt-20 pb-10 px-6 mt-auto">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Legal</h3>
+                    <ul class="mt-4 space-y-4">
+                        <li>
+                            <p class="text-sm text-slate-500">
+                                <strong>DISCLAIMER:</strong> LegalCheck provides document analysis tools only. This is NOT legal advice.
+                            </p>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Support</h3>
+                    <ul class="mt-4 space-y-4">
+                        <li>
+                            <a href="{{ url_for('public.contact') }}" class="text-base text-slate-500 hover:text-primary transition-colors">
+                                Contact Us
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('public.how_it_works') }}" class="text-base text-slate-500 hover:text-primary transition-colors">
+                                How It Works
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Company</h3>
+                    <ul class="mt-4 space-y-4">
+                        <li>
+                            <a href="{{ url_for('public.landing') }}" class="text-base text-slate-500 hover:text-primary transition-colors">
+                                About
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-slate-200 dark:border-slate-800 pt-8">
+                <p class="text-base text-slate-400 text-center">
+                    &copy; 2026 LegalCheck. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburger-menu');
+        const mobileNav = document.getElementById('mobile-nav');
+        if (hamburger) {
+            hamburger.addEventListener('click', function() {
+                hamburger.classList.toggle('active');
+                mobileNav.classList.toggle('show');
+            });
+        }
+        // Hide mobile nav on click outside
+        document.addEventListener('click', function(e) {
+            if (mobileNav && hamburger && !mobileNav.contains(e.target) && !hamburger.contains(e.target)) {
+                mobileNav.classList.remove('show');
+                hamburger.classList.remove('active');
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

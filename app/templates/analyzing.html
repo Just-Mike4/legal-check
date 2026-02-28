@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Analyzing Document - LegalCheck{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto animate-fade-in">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8">
+        <!-- Document Info -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Analyzing Your Document</h2>
+            <div class="mt-4 bg-slate-50 dark:bg-slate-900 rounded-xl p-4 border border-slate-100 dark:border-slate-700">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0 h-12 w-12 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 shadow-sm">
+                        <span class="material-icons text-3xl {% if document.file_type == 'pdf' %}text-red-500{% else %}text-blue-500{% endif %}">{% if document.file_type == 'pdf' %}picture_as_pdf{% else %}description{% endif %}</span>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-900 dark:text-white">{{ document.original_filename }}</p>
+                        <div class="flex items-center space-x-3 mt-1">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {% if document.file_type == 'pdf' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400{% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400{% endif %}">{{ document.file_type|upper }}</span>
+                            {% if document.page_count %}<span class="text-sm text-slate-500 dark:text-slate-400">{{ document.page_count }} pages</span>{% endif %}
+                            <span class="text-sm text-slate-500 dark:text-slate-400">{{ (document.file_size / 1024 / 1024)|round(2) }} MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-2">
+                <span id="progress-stage-text" class="text-sm font-medium text-primary">Uploading document...</span>
+                <span id="progress-percentage" class="text-sm font-semibold text-primary">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3 overflow-hidden">
+                <div id="analysis-progress-bar" class="bg-primary h-3 rounded-full transition-all duration-1000 ease-out" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <!-- Processing Steps -->
+        <div class="space-y-4 mb-8">
+            <div class="flex items-center space-x-4 step-item" data-step="upload" data-progress="10">
+                <div class="flex-shrink-0 step-icon">
+                    <div class="h-8 w-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                        <span class="material-icons text-green-600 dark:text-green-400 text-sm">check</span>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-green-800 dark:text-green-400">Document uploaded</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 step-item" data-step="extract" data-progress="30">
+                <div class="flex-shrink-0 step-icon">
+                    <div class="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
+                        <svg class="h-5 w-5 text-indigo-600 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-primary">Extracting text and structure...</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reading pages and parsing content</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 step-item opacity-40" data-step="identify" data-progress="55">
+                <div class="flex-shrink-0 step-icon">
+                    <div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                        <div class="h-3 w-3 rounded-full bg-slate-300 dark:bg-slate-500"></div>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-slate-400">Identifying clauses</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Detecting clause boundaries and categories</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 step-item opacity-40" data-step="analyze" data-progress="75">
+                <div class="flex-shrink-0 step-icon">
+                    <div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                        <div class="h-3 w-3 rounded-full bg-slate-300 dark:bg-slate-500"></div>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-slate-400">Analyzing risks</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Assessing risk levels and flagging concerns</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 step-item opacity-40" data-step="explain" data-progress="95">
+                <div class="flex-shrink-0 step-icon">
+                    <div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                        <div class="h-3 w-3 rounded-full bg-slate-300 dark:bg-slate-500"></div>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-slate-400">Generating explanations</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Translating legalese to plain English</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- What's Happening -->
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 mb-6 border border-blue-100 dark:border-blue-800">
+            <h3 class="text-sm font-semibold text-blue-900 dark:text-blue-200 mb-2">What We're Doing</h3>
+            <ul class="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+                <li>1. Extracting text from your document</li>
+                <li>2. Identifying legal clauses and terms</li>
+                <li>3. Analyzing clause significance and risk levels</li>
+                <li>4. Translating complex legal language to plain English</li>
+            </ul>
+            <p class="mt-3 text-xs text-blue-700 dark:text-blue-400">
+                🔒 Your document is encrypted and will be automatically deleted after 30 days
+            </p>
+        </div>
+
+        <!-- Estimated Time -->
+        <div class="text-center">
+            <p id="estimated-time" class="text-sm text-slate-500 dark:text-slate-400">
+                This usually takes 30-90 seconds. You'll be redirected automatically.
+            </p>
+        </div>
+
+        <!-- Error / Timeout State (hidden by default) -->
+        <div id="error-state" class="hidden mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
+            <span class="material-icons text-4xl text-red-400 mb-3">error_outline</span>
+            <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-1">Analysis Failed</h3>
+            <p id="error-message" class="text-sm text-red-600 dark:text-red-300 mb-4"></p>
+            <div class="flex justify-center space-x-3">
+                <a href="/dashboard" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-blue-600">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .step-item {
+        transition: all 0.5s ease;
+    }
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+        50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); }
+    }
+    .step-active .step-icon > div {
+        animation: pulse-glow 2s infinite;
+    }
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+const documentId = {{ document.id }};
+const steps = ['upload', 'extract', 'identify', 'analyze', 'explain'];
+const stepLabels = {
+    'upload': 'Document uploaded',
+    'extract': 'Extracting text and structure...',
+    'identify': 'Identifying clauses...',
+    'analyze': 'Analyzing risks...',
+    'explain': 'Generating explanations...'
+};
+let currentStepIndex = 1; // Start at 'extract' since upload is done
+let fakeProgressTimer = null;
+let startTime = Date.now();
+
+// Animate through steps to give visual feedback while waiting
+function simulateProgress() {
+    const progressBar = document.getElementById('analysis-progress-bar');
+    const stageText = document.getElementById('progress-stage-text');
+    const percentText = document.getElementById('progress-percentage');
+    const estimatedTime = document.getElementById('estimated-time');
+    
+    // Each step takes ~8-12 seconds to simulate
+    const stepDuration = 8000 + Math.random() * 4000;
+    
+    fakeProgressTimer = setTimeout(() => {
+        if (currentStepIndex < steps.length - 1) {
+            // Mark current step as complete
+            completeStep(steps[currentStepIndex]);
+            currentStepIndex++;
+            // Activate next step
+            activateStep(steps[currentStepIndex]);
+            
+            // Update progress bar
+            const stepEl = document.querySelector(`[data-step="${steps[currentStepIndex]}"]`);
+            const progress = stepEl ? stepEl.dataset.progress : (currentStepIndex / steps.length * 100);
+            progressBar.style.width = progress + '%';
+            percentText.textContent = Math.round(progress) + '%';
+            stageText.textContent = stepLabels[steps[currentStepIndex]];
+            
+            // Update time estimate
+            const elapsed = Math.round((Date.now() - startTime) / 1000);
+            const remaining = Math.max(10, 60 - elapsed);
+            estimatedTime.textContent = `About ${remaining} seconds remaining. You'll be redirected automatically.`;
+            
+            simulateProgress();
+        }
+    }, stepDuration);
+}
+
+function completeStep(stepName) {
+    const stepEl = document.querySelector(`[data-step="${stepName}"]`);
+    if (!stepEl) return;
+    
+    stepEl.classList.remove('opacity-40', 'step-active');
+    stepEl.classList.add('opacity-100');
+    
+    const iconContainer = stepEl.querySelector('.step-icon > div');
+    iconContainer.className = 'h-8 w-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center';
+    iconContainer.innerHTML = '<span class="material-icons text-green-600 dark:text-green-400 text-sm">check</span>';
+    
+    const texts = stepEl.querySelectorAll('p');
+    if (texts[0]) texts[0].className = 'text-sm font-medium text-green-800 dark:text-green-400';
+    if (texts[1]) texts[1].className = 'text-xs text-green-600 dark:text-green-500 mt-0.5';
+}
+
+function activateStep(stepName) {
+    const stepEl = document.querySelector(`[data-step="${stepName}"]`);
+    if (!stepEl) return;
+    
+    stepEl.classList.remove('opacity-40');
+    stepEl.classList.add('opacity-100', 'step-active');
+    
+    const iconContainer = stepEl.querySelector('.step-icon > div');
+    iconContainer.className = 'h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center';
+    iconContainer.innerHTML = '<svg class="h-5 w-5 text-indigo-600 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+    
+    const texts = stepEl.querySelectorAll('p');
+    if (texts[0]) texts[0].className = 'text-sm font-medium text-primary';
+    if (texts[1]) texts[1].className = 'text-xs text-slate-500 dark:text-slate-400 mt-0.5';
+}
+
+function showCompletion() {
+    if (fakeProgressTimer) clearTimeout(fakeProgressTimer);
+    
+    // Complete all remaining steps
+    steps.forEach(step => completeStep(step));
+    
+    const progressBar = document.getElementById('analysis-progress-bar');
+    const stageText = document.getElementById('progress-stage-text');
+    const percentText = document.getElementById('progress-percentage');
+    const estimatedTime = document.getElementById('estimated-time');
+    
+    progressBar.style.width = '100%';
+    progressBar.className = 'bg-green-500 h-3 rounded-full transition-all duration-1000 ease-out';
+    stageText.textContent = 'Analysis complete!';
+    stageText.className = 'text-sm font-medium text-green-700';
+    percentText.textContent = '100%';
+    percentText.className = 'text-sm font-semibold text-green-700';
+    estimatedTime.textContent = 'Redirecting to your results...';
+}
+
+// Start fake progress animation
+simulateProgress();
+
+// Real-time updates via SSE
+const evtSource = new EventSource(`/api/documents/${documentId}/progress-stream`);
+
+evtSource.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    
+    if (data.error) {
+        console.error('SSE Error:', data.error);
+        evtSource.close();
+        showError(data.error);
+        return;
+    }
+
+    if (data.status === 'completed') {
+        evtSource.close();
+        showCompletion();
+        setTimeout(() => {
+            window.location.href = `/analysis/${documentId}`;
+        }, 1200);
+    } else if (data.status === 'failed') {
+        evtSource.close();
+        if (fakeProgressTimer) clearTimeout(fakeProgressTimer);
+        showError(data.processing_error || 'Analysis failed');
+    }
+};
+
+evtSource.onerror = function(err) {
+    console.error("EventSource failed:", err);
+};
+
+function showError(message) {
+    const stageText = document.getElementById('progress-stage-text');
+    const progressBar = document.getElementById('analysis-progress-bar');
+    const percentText = document.getElementById('progress-percentage');
+    const errorState = document.getElementById('error-state');
+    const errorMessage = document.getElementById('error-message');
+    
+    stageText.textContent = 'Analysis failed';
+    stageText.className = 'text-sm font-medium text-red-700';
+    percentText.textContent = '';
+    progressBar.className = 'bg-red-500 h-3 rounded-full transition-all duration-500';
+    
+    if (errorState) {
+        errorState.classList.remove('hidden');
+        errorMessage.textContent = message;
+    }
+    
+    // Hide the info box and estimated time
+    document.getElementById('estimated-time').classList.add('hidden');
+}
+
+</script>
+{% endblock %}

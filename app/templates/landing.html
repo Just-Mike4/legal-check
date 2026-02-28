@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>LegalCheck | AI-Powered Legal Document Analysis</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        .blur-nav {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(19, 127, 236, 0.15) 0%, transparent 70%);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display transition-colors duration-300">
+    <!-- Header / Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-primary/10 blur-nav bg-background-light/80 dark:bg-background-dark/80">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <span class="material-icons text-white">gavel</span>
+                </div>
+                <span class="text-xl font-800 tracking-tight text-slate-900 dark:text-white uppercase">Legal<span class="text-primary">Check</span></span>
+            </div>
+            <nav class="hidden md:flex items-center gap-8">
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="#features">Features</a>
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="#how-it-works">How it works</a>
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="#documents">Document Types</a>
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="#pricing">Pricing</a>
+                <a class="text-sm font-medium hover:text-primary transition-colors" href="#contact">Contact</a>
+            </nav>
+            
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('api.dashboard') }}" class="flex items-center gap-2 bg-primary text-white border border-primary px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-all">
+                <span class="material-icons text-sm">dashboard</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-all">
+                <img alt="Google Logo" class="w-5 h-5" data-alt="Google colorful logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLyPjyVlMRC43V8bSQL-JM1GTL3kYSWH1ajrkCwzTTIzB4OG3ov01DFplF2FJLPmcdWQe7Z56Z_Hn99MAZbar530PLIJYcSwgyvaoeoOb5bThreRCNPrz6ktX4eGbbGCelHxC-8NwNWLGa4V-cZxjMZMwuHPRBlqjl3I3TlC96fppBgNjtfzLm1xFxBmnB2dccAggW61H7NMiT5GhqBLTvD0FSeNmtq0wfjhrk2-ZXaGhWGkYLdpXH2h1pcJmsj8pc_KgdJe6Djx0"/>
+                <span class="text-sm">Sign in with Google</span>
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="pt-40 pb-20 px-6 hero-gradient overflow-hidden">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold">
+                    <span class="material-icons text-xs">auto_awesome</span>
+                    AI-Powered Document Analysis
+                </div>
+                <h1 class="text-5xl lg:text-7xl font-800 leading-[1.1] text-slate-900 dark:text-white">
+                    Understand Any <span class="text-primary">Legal Document</span> in Minutes
+                </h1>
+                <p class="text-lg text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+                    Stop guessing. Our AI translates complex legal jargon into plain English so you can sign with confidence and protect your interests.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{{ url_for('api.dashboard') if current_user.is_authenticated else url_for('auth.login') }}" class="flex items-center justify-center gap-3 bg-primary text-white px-8 py-4 rounded-xl font-bold hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/20">
+                        {% if not current_user.is_authenticated %}
+                        <img alt="Google" class="w-5 h-5 brightness-200" data-alt="White Google logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU8MLfGjc89olZJpIsBE69XaiEKJnDXDjvoJTH84ts2rjklaOj2FwZEiWxb5Z-1yqh6VeonVJ-b7ZU3sHryHpMdb5_yfZVEpD_rJDQAfIOOrIp2bKsMbvXHOzMlNOxX-9wdUj-SftilAcldMpeW41hCyTpFlJqWFXfpMuSs0SRQDf1cZ8SKmrqzSVwqxZoU-BTpzKJKoVnf_D4_sgVquGyyvumn1xOtPXxnwYNp259zQjaMDWRRQnoo9Ebx3OuQCrzxjD67bXrwX8"/>
+                        {% else %}
+                        <span class="material-icons text-white">upload_file</span>
+                        {% endif %}
+                        Analyze a Document
+                    </a>
+                    <a href="{{ url_for('public.sample') }}" class="flex items-center justify-center gap-2 border-2 border-slate-200 dark:border-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                        <span class="material-icons text-sm">play_circle</span>
+                        See Sample Analysis
+                    </a>
+                </div>
+                <!-- Trust Badges -->
+                <div class="flex items-center gap-6 pt-4 grayscale opacity-60">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons text-xl">verified_user</span>
+                        <span class="text-xs font-semibold">AES-256 Encryption</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons text-xl">policy</span>
+                        <span class="text-xs font-semibold">GDPR Compliant</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons text-xl">cloud_done</span>
+                        <span class="text-xs font-semibold">SOC2 Certified</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Transformation Visual -->
+            <div class="relative group">
+                <div class="absolute -inset-4 bg-primary/10 rounded-3xl blur-3xl group-hover:bg-primary/20 transition-all"></div>
+                <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+                    <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                        <div class="flex gap-1.5">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-400">analysis_report_v2.pdf</span>
+                    </div>
+                    <div class="p-8 grid grid-cols-2 gap-8">
+                        <!-- Legalese Side -->
+                        <div class="space-y-4">
+                            <h4 class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Complex Legalese</h4>
+                            <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+                            <div class="h-2 w-3/4 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+                            <div class="h-2 w-5/6 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+                            <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+                            <div class="h-2 w-1/2 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+                        </div>
+                        <!-- Plain English Side -->
+                        <div class="space-y-4">
+                            <h4 class="text-[10px] uppercase tracking-widest text-primary font-bold">Plain English</h4>
+                            <div class="flex items-start gap-2">
+                                <span class="material-icons text-green-500 text-sm mt-0.5">check_circle</span>
+                                <div class="h-2 w-full bg-primary/20 rounded-full"></div>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="material-icons text-orange-500 text-sm mt-0.5">warning</span>
+                                <div class="h-2 w-3/4 bg-primary/20 rounded-full"></div>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="material-icons text-green-500 text-sm mt-0.5">check_circle</span>
+                                <div class="h-2 w-5/6 bg-primary/20 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-primary p-6 flex items-center justify-between text-white">
+                        <div>
+                            <p class="text-xs opacity-80">Risk Score</p>
+                            <p class="text-xl font-800">Low (92/100)</p>
+                        </div>
+                        <span class="material-icons text-3xl">analytics</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stat Counter -->
+    <section class="py-12 border-y border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 flex flex-wrap justify-around items-center gap-8">
+            <div class="text-center">
+                <p class="text-4xl font-800 text-slate-900 dark:text-white">10,000+</p>
+                <p class="text-slate-500 font-medium">Documents Analyzed</p>
+            </div>
+            <div class="w-px h-12 bg-slate-200 dark:bg-slate-800 hidden md:block"></div>
+            <div class="text-center">
+                <p class="text-4xl font-800 text-slate-900 dark:text-white">99.8%</p>
+                <p class="text-slate-500 font-medium">Accuracy Rate</p>
+            </div>
+            <div class="w-px h-12 bg-slate-200 dark:bg-slate-800 hidden md:block"></div>
+            <div class="text-center">
+                <p class="text-4xl font-800 text-slate-900 dark:text-white">2.5M+</p>
+                <p class="text-slate-500 font-medium">Clauses Detected</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-24 px-6 bg-slate-50 dark:bg-slate-900/30" id="features">
+        <div class="max-w-7xl mx-auto text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-800 text-slate-900 dark:text-white mb-4">Powerful Features for Peace of Mind</h2>
+            <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Our proprietary AI engine is trained on millions of legal paragraphs to give you the most accurate results possible.</p>
+        </div>
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Feature 1 -->
+            <div class="p-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary/50 hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="material-icons text-primary text-3xl">find_in_page</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white">Instant Clause Detection</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Automatically identifies hidden clauses like non-competes, liability limits, and termination fees.</p>
+            </div>
+            <!-- Feature 2 -->
+            <div class="p-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary/50 hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="material-icons text-primary text-3xl">translate</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white">Plain English Translation</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Breaks down "hereinabove" and "notwithstanding" into language that actually makes sense.</p>
+            </div>
+            <!-- Feature 3 -->
+            <div class="p-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary/50 hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="material-icons text-primary text-3xl">report_problem</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white">Risk Assessment</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Identifies high-risk terms and red flags that could cost you money or legal trouble later.</p>
+            </div>
+            <!-- Feature 4 -->
+            <div class="p-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary/50 hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <span class="material-icons text-primary text-3xl">insights</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white">Visual Analytics</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Data-driven charts and risk scores to give you a bird's eye view of your document's fairness.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-24 px-6 overflow-hidden" id="how-it-works">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-4">
+                <div class="max-w-2xl">
+                    <h2 class="text-3xl md:text-4xl font-800 text-slate-900 dark:text-white mb-4">From Legalese to Clarity in 3 Steps</h2>
+                    <p class="text-slate-600 dark:text-slate-400">Our process is designed to be as simple as possible. No law degree required.</p>
+                </div>
+                <a href="{{ url_for('auth.login') }}" class="flex items-center gap-2 text-primary font-bold hover:underline">
+                    <span>Try it now</span>
+                    <span class="material-icons">arrow_forward</span>
+                </a>
+            </div>
+            <div class="relative grid md:grid-cols-3 gap-12 lg:gap-24">
+                <!-- Progress Line -->
+                <div class="hidden md:block absolute top-10 left-[10%] right-[10%] h-0.5 bg-slate-200 dark:bg-slate-800 -z-10"></div>
+                <!-- Step 1 -->
+                <div class="relative text-center md:text-left">
+                    <div class="w-20 h-20 mx-auto md:mx-0 bg-primary text-white rounded-full flex items-center justify-center mb-8 ring-8 ring-white dark:ring-background-dark font-800 text-2xl shadow-xl shadow-primary/30">1</div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <span class="material-icons text-primary text-4xl mb-4">upload_file</span>
+                        <h4 class="text-xl font-bold mb-2 dark:text-white">Upload Document</h4>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Simply drag and drop your PDF, DOCX, or text file into our secure portal.</p>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="relative text-center md:text-left">
+                    <div class="w-20 h-20 mx-auto md:mx-0 bg-primary text-white rounded-full flex items-center justify-center mb-8 ring-8 ring-white dark:ring-background-dark font-800 text-2xl shadow-xl shadow-primary/30">2</div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <span class="material-icons text-primary text-4xl mb-4">psychology</span>
+                        <h4 class="text-xl font-bold mb-2 dark:text-white">AI Analysis</h4>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Our LLM scans the text, comparing it against thousands of legal standards.</p>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="relative text-center md:text-left">
+                    <div class="w-20 h-20 mx-auto md:mx-0 bg-primary text-white rounded-full flex items-center justify-center mb-8 ring-8 ring-white dark:ring-background-dark font-800 text-2xl shadow-xl shadow-primary/30">3</div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <span class="material-icons text-primary text-4xl mb-4">assignment_turned_in</span>
+                        <h4 class="text-xl font-bold mb-2 dark:text-white">Review Summary</h4>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Get a clear dashboard highlighting risks, key terms, and summaries.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Document Types Grid -->
+    <section class="py-24 px-6 bg-slate-900 text-white" id="documents">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-800 mb-4">Supported Documents</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">We handle a wide range of legal papers. If it's written in legalese, we can translate it.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Doc 1 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">work_outline</span>
+                    <p class="font-bold">Employment</p>
+                </div>
+                <!-- Doc 2 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">lock</span>
+                    <p class="font-bold">NDAs</p>
+                </div>
+                <!-- Doc 3 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">home</span>
+                    <p class="font-bold">Lease Agreements</p>
+                </div>
+                <!-- Doc 4 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">handshake</span>
+                    <p class="font-bold">Service Contracts</p>
+                </div>
+                <!-- Doc 5 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">privacy_tip</span>
+                    <p class="font-bold">Privacy Policy</p>
+                </div>
+                <!-- Doc 6 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">list_alt</span>
+                    <p class="font-bold">Terms of Service</p>
+                </div>
+                <!-- Doc 7 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">monetization_on</span>
+                    <p class="font-bold">Loan Agreement</p>
+                </div>
+                <!-- Doc 8 -->
+                <div class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-primary/50 transition-all cursor-pointer group text-center">
+                    <span class="material-icons text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">shopping_bag</span>
+                    <p class="font-bold">Sales Contracts</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Focus -->
+    <section class="py-24 px-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+            <div class="flex-1">
+                <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
+                    <span class="material-icons text-primary text-4xl">security</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-800 text-slate-900 dark:text-white mb-6">Your Documents Are Safe</h2>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                        <span class="material-icons text-green-500">check_circle</span>
+                        <div>
+                            <h4 class="font-bold dark:text-white">Bank-Grade Encryption</h4>
+                            <p class="text-sm text-slate-500">All data is encrypted in transit and at rest using 256-bit AES protocols.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="material-icons text-green-500">check_circle</span>
+                        <div>
+                            <h4 class="font-bold dark:text-white">No Permanent Storage</h4>
+                            <p class="text-sm text-slate-500">We do not store your documents permanently. They are purged from our systems after analysis.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <span class="material-icons text-green-500">check_circle</span>
+                        <div>
+                            <h4 class="font-bold dark:text-white">Private & Anonymous</h4>
+                            <p class="text-sm text-slate-500">Your data is never used to train our general AI models. Your privacy is paramount.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1 w-full flex justify-center">
+                <div class="relative w-full max-w-sm">
+                    <div class="absolute inset-0 bg-primary/10 blur-3xl rounded-full"></div>
+                    <div class="relative bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl">
+                        <div class="flex items-center justify-center mb-8">
+                            <span class="material-icons text-7xl text-primary">verified</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="h-4 bg-slate-100 dark:bg-slate-700 rounded-full w-full"></div>
+                            <div class="h-4 bg-slate-100 dark:bg-slate-700 rounded-full w-5/6"></div>
+                            <div class="h-4 bg-slate-100 dark:bg-slate-700 rounded-full w-2/3"></div>
+                        </div>
+                        <div class="mt-8 pt-8 border-t border-slate-100 dark:border-slate-700 flex justify-center gap-4">
+                            <div class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg grayscale">
+                                <span class="text-[8px] font-bold">GDPR</span>
+                            </div>
+                            <div class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg grayscale">
+                                <span class="text-[8px] font-bold">SOC2 TYPE II</span>
+                            </div>
+                            <div class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg grayscale">
+                                <span class="text-[8px] font-bold">ISO 27001</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-800 text-center mb-16 dark:text-white">Trusted by 10,000+ Users</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="p-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm italic">
+                    <p class="text-slate-600 dark:text-slate-400 mb-6">"LegalCheck saved me from a predatory clause in my employment contract that I never would have noticed otherwise. Worth every penny."</p>
+                    <div class="flex items-center gap-3 not-italic">
+                        <img alt="Sarah J." class="w-12 h-12 rounded-full object-cover" data-alt="Portrait of a young professional woman smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQVB6hOOgI3KVt0h4bI5wMjoUGHiQcCKwdDpUJzjrTYfQ8F0vlSvpaXHUXtbtbHMScnJtfw6SvcvaWao2esYHVI-bdTofdIQB47447NxemxjMMl8w2FBg8w5r9paziVWYQWjO8f2JT3lwMyfSbLrRA-m-1z0SmtFP8LBC4sVJoN4Z5ILWPdfZWt6HA6YDoCvWL_5veVVXvuJ6DvRHbuLsavCdYlCgRmH48jp0gFows5Hk-Kcwv7UqZWVGI1wTt6_2H2p5yK79940o"/>
+                        <div>
+                            <p class="font-bold dark:text-white">Sarah Jenkins</p>
+                            <p class="text-xs text-slate-500">Freelance UX Designer</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Testimonial 2 -->
+                <div class="p-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm italic">
+                    <p class="text-slate-600 dark:text-slate-400 mb-6">"As a small business owner, I can't always afford a lawyer for every minor contract. This tool gives me the confidence I need to move forward."</p>
+                    <div class="flex items-center gap-3 not-italic">
+                        <img alt="Mark R." class="w-12 h-12 rounded-full object-cover" data-alt="Portrait of a smiling businessman in a suit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAATnOdX6K9QkFs4FmWhRKJO2LK5d9UMVieTfUg4iDK5R8DcfG7ylLrEyR8zibWO5-NaDgozBC4-sleR8eH6dxLbSWJueq2cKzNaT4Q8f9pexriwKCc6BJ97IlJdzUjoHORN6bUOgDfFpKI1kGhBq1WwJmos0WRhGd_Xepe6xgkaDNV-41-YNiiuG5PzZGSIFJ9rIs4AXHgq4plNicry73Q6sMjJTK2v157f0amUn2WGXCZUTA18Q29QFktZppbhEW98BBGcCTUKA"/>
+                        <div>
+                            <p class="font-bold dark:text-white">Mark Rivera</p>
+                            <p class="text-xs text-slate-500">Startup Founder</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Testimonial 3 -->
+                <div class="p-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm italic">
+                    <p class="text-slate-600 dark:text-slate-400 mb-6">"Incredibly fast and accurate. The 'Plain English' translation is a game-changer for someone who finds legal documents overwhelming."</p>
+                    <div class="flex items-center gap-3 not-italic">
+                        <img alt="Elena K." class="w-12 h-12 rounded-full object-cover" data-alt="Portrait of a professional woman with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzjU9UgsKirG1JLweRBghEnLnF_wR6s5a33-FYMU1YEyc8wD02EbTkidIs8dB4p4KXGZnC7bm1o5q0SMDGB5QXpGk_RMkHSjnJSY8w0jDY9ow6x4HX_FwLoEJKyIKdv-0ED_qBUJ5QARoemA41qEZGQ08BIRtlp2OE2FiVZdkDQ4MtCxAcLryRz-_T93MPNBeUK6-bCG2nQrsF5TDiDMdGSYw1Q_mW4gXfkA-9T4fh-iSjm6eMmbCGXAcLWQsI5-2rWhgiBcaUYIw"/>
+                        <div>
+                            <p class="font-bold dark:text-white">Elena Kostova</p>
+                            <p class="text-xs text-slate-500">Real Estate Agent</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 pt-20 pb-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 bg-primary rounded flex items-center justify-center">
+                            <span class="material-icons text-white text-sm">gavel</span>
+                        </div>
+                        <span class="text-lg font-800 tracking-tight dark:text-white uppercase">Legal<span class="text-primary">Check</span></span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                        Democratizing legal knowledge through advanced AI analysis. Empowerment through clarity.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 hover:bg-primary hover:text-white transition-all" href="#">
+                            <span class="material-icons text-sm">facebook</span>
+                        </a>
+                        <a class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 hover:bg-primary hover:text-white transition-all" href="#">
+                            <span class="material-icons text-sm">alternate_email</span>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 dark:text-white">Platform</h4>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li><a class="hover:text-primary transition-colors" href="#how-it-works">How it Works</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#pricing">Pricing Plans</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#documents">Document Types</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">API Access</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 dark:text-white">Company</h4>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li><a class="hover:text-primary transition-colors" href="#">About Us</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 dark:text-white">Contact</h4>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li class="flex items-center gap-2">
+                            <span class="material-icons text-xs">email</span>
+                            support@legalcheck.ai
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="material-icons text-xs">location_on</span>
+                            Palo Alto, California
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-10 border-t border-slate-100 dark:border-slate-800 text-center">
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest mb-4">
+                    Disclaimer: LegalCheck is an AI analysis tool and does not constitute legal advice. We are not a law firm. Always consult with a qualified attorney for legal matters.
+                </p>
+                <p class="text-xs text-slate-500">
+                    © 2024 LegalCheck AI Technologies Inc. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}How It Works - LegalCheck{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto animate-fade-in">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-slate-900 dark:text-white">How LegalCheck Works</h1>
+        <p class="mt-4 text-xl text-slate-600 dark:text-slate-400">
+            Understanding legal documents has never been easier
+        </p>
+    </div>
+
+    <div class="space-y-12">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-xl bg-primary text-white text-xl font-bold">
+                        1
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white">Upload Your Document</h3>
+                    <p class="mt-2 text-slate-600 dark:text-slate-400">
+                        Simply drag and drop or select any legal document in PDF or DOCX format. We support documents up to 50 pages.
+                        All uploads are encrypted and secure.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-xl bg-primary text-white text-xl font-bold">
+                        2
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white">AI Analyzes Your Document</h3>
+                    <p class="mt-2 text-slate-600 dark:text-slate-400">
+                        Our advanced AI reads through your document, identifies all clauses, assesses risk levels, and translates
+                        complex legal language into plain English. This typically takes 30-60 seconds.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-8">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-12 w-12 rounded-xl bg-primary text-white text-xl font-bold">
+                        3
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white">Review Your Analysis</h3>
+                    <p class="mt-2 text-slate-600 dark:text-slate-400">
+                        Get a comprehensive breakdown of every clause with plain English explanations, risk indicators, and actionable
+                        recommendations. Download a PDF report or ask questions about specific clauses.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-12 text-center">
+        <a href="{{ url_for('auth.login') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-blue-600 transition-colors shadow-lg shadow-primary/20">
+            Get Started Now
+        </a>
+    </div>
+</div>
+<style>
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

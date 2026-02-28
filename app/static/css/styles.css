@@ -1,0 +1,98 @@
+/* LegalCheck Design System */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons|Material+Symbols+Outlined');
+
+:root {
+    --primary: #137fec;
+    --bg-dark: #101922;
+    --bg-card-dark: #1a2634;
+    --bg-light: #f6f7f8;
+    --text-light: #e2e8f0;
+    --text-dark: #1e293b;
+}
+
+body {
+    font-family: 'Manrope', sans-serif;
+}
+
+/* Dark Mode Defaults */
+html.dark body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+}
+
+html.dark .card {
+    background-color: var(--bg-card-dark);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Light Mode Overrides */
+html:not(.dark) body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+html:not(.dark) .card {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Utilities */
+.blur-nav {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(16, 25, 34, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+html:not(.dark) .blur-nav {
+    background-color: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.hero-gradient {
+    background: radial-gradient(circle at top right, rgba(19, 127, 236, 0.15), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(19, 127, 236, 0.1), transparent 40%);
+}
+
+/* Risk Badges */
+.risk-badge {
+    @apply px-2.5 py-0.5 rounded-full text-xs font-medium border;
+}
+.risk-low { @apply bg-green-900/30 text-green-400 border-green-800; }
+.risk-medium { @apply bg-yellow-900/30 text-yellow-400 border-yellow-800; }
+.risk-high { @apply bg-red-900/30 text-red-400 border-red-800; }
+.risk-critical { @apply bg-red-950 text-red-500 border-red-600 animate-pulse; }
+
+html:not(.dark) .risk-low { @apply bg-green-100 text-green-800 border-green-200; }
+html:not(.dark) .risk-medium { @apply bg-yellow-100 text-yellow-800 border-yellow-200; }
+html:not(.dark) .risk-high { @apply bg-red-100 text-red-800 border-red-200; }
+
+/* Animations */
+@keyframes progress-stripes {
+    0% { background-position: 1rem 0; }
+    100% { background-position: 0 0; }
+}
+
+.animate-stripes {
+    background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+    background-size: 1rem 1rem;
+    animation: progress-stripes 1s linear infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}

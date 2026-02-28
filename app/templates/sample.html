@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Analysis - LegalCheck{% endblock %}
+
+{% block content %}
+<div class="text-center py-12 animate-fade-in">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Sample Analysis</h1>
+    <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">
+        This feature is coming soon. Upload your own document to see a real analysis!
+    </p>
+    <div class="mt-8">
+        <a href="{{ url_for('auth.login') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-bold rounded-xl text-white bg-primary hover:bg-blue-600 transition-colors shadow-lg shadow-primary/20">
+            Analyze Your Document
+        </a>
+    </div>
+</div>
+<style>
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

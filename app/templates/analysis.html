@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis - {{ document.original_filename }} - LegalCheck{% endblock %}
+
+{% block main_class %}pt-20 w-full h-screen flex flex-col overflow-hidden bg-gray-50 dark:bg-gray-900{% endblock %}
+
+{% block content %}
+<!-- Sidebar open button for mobile -->
+<button id="open-sidebar-btn" class="fixed top-4 left-4 z-50 bg-primary text-white rounded-full p-2 shadow-lg md:hidden" style="display:none;">
+    <span class="material-icons">menu</span>
+</button>
+
+<div class="flex flex-1 overflow-hidden animate-fade-in">
+    <!-- Left Sidebar (30%) -->
+    <div id="sidebar" class="w-1/3 min-w-[320px] bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 overflow-y-auto fixed md:static inset-0 z-40 md:z-auto md:relative h-full md:h-auto transition-transform duration-300 md:translate-x-0 -translate-x-full md:block">
+        <div class="p-4 space-y-4">
+            <!-- Close button for mobile -->
+            <button id="close-sidebar" class="md:hidden absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-2xl bg-transparent">
+                <span class="material-icons">close</span>
+            </button>
+            <!-- Document Info -->
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Document Overview</h2>
+                <div class="bg-slate-50 dark:bg-slate-900 rounded-lg p-3 space-y-1.5 border border-slate-100 dark:border-slate-700">
+                    <p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-medium text-slate-900 dark:text-white">Filename:</span> {{ document.original_filename }}</p>
+                    <p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-medium text-slate-900 dark:text-white">Type:</span> {{ document.document_type or 'Not specified' }}</p>
+                    <p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-medium text-slate-900 dark:text-white">Pages:</span> {{ document.page_count }}</p>
+                    <p class="text-sm text-slate-700 dark:text-slate-300"><span class="font-medium text-slate-900 dark:text-white">Analyzed:</span> {{ document.processed_at.strftime('%b %d, %Y %I:%M %p') }}</p>
+                </div>
+            </div>
+
+            <!-- Risk Assessment -->
+            <div>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Overall Risk</h3>
+                <div class="text-center p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-700">
+                    <div class="text-3xl font-bold mb-1
+                        {% if overall_risk == 'low' %}text-green-600
+                        {% elif overall_risk == 'medium' %}text-yellow-600
+                        {% else %}text-red-600{% endif %}">
+                        {{ overall_risk.upper() }}
+                    </div>
+                    <div class="space-y-1 text-xs mt-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-600 dark:text-slate-400">🟢 Low Risk:</span>
+                            <span class="font-medium text-slate-900 dark:text-white">{{ risk_stats.low }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600 dark:text-slate-400">🟡 Medium Risk:</span>
+                            <span class="font-medium text-slate-900 dark:text-white">{{ risk_stats.medium }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600 dark:text-slate-400">🔴 High Risk:</span>
+                            <span class="font-medium text-slate-900 dark:text-white">{{ risk_stats.high }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600 dark:text-slate-400">🔴 Critical:</span>
+                            <span class="font-medium text-slate-900 dark:text-white">{{ risk_stats.critical }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Stats -->
+            <div>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Analysis Summary</h3>
+                <div class="bg-slate-50 dark:bg-slate-900 rounded-lg p-3 space-y-1.5 text-xs border border-slate-100 dark:border-slate-700">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Total Clauses:</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ clauses|length }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Missing Clauses:</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ missing_clauses|length }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Navigation -->
+            <div>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Categories</h3>
+                <div class="space-y-1">
+                    {% for category, cat_clauses in clauses_by_category.items() %}
+                    <a href="#category-{{ category }}" class="block px-3 py-1.5 rounded-md text-xs hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-slate-700 dark:text-slate-300">
+                        <span class="font-medium">{{ category.replace('_', ' ').title() }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 ml-2">({{ cat_clauses|length }})</span>
+                    </a>
+                    {% endfor %}
+                    {% if missing_clauses %}
+                    <a href="#missing-clauses" class="block px-3 py-1.5 rounded-md text-xs hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-yellow-700 dark:text-yellow-500">
+                        <span class="font-medium">⚠️ Missing Clauses</span>
+                        <span class="ml-2">({{ missing_clauses|length }})</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Actions</h3>
+                <div class="space-y-2">
+                    <a href="{{ url_for('api.download_report', doc_id=document.id) }}" class="block w-full px-3 py-2 bg-primary text-white text-center rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                        Download PDF Report
+                    </a>
+                    <a href="{{ url_for('api.dashboard') }}" class="block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-center rounded-lg text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-30 md:hidden hidden"></div>
+    <!-- Right Content Area (70%) -->
+    <div class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark custom-scrollbar md:ml-0" id="main-content">
+        <div class="p-6 max-w-4xl mx-auto">
+            <!-- Document Context -->
+            {% if document_context %}
+            <div class="mb-6 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Document Context</h2>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+                    {% if document_context.party_a_name %}
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Party A</p>
+                        <p class="font-medium text-slate-900 dark:text-white text-sm">{{ document_context.party_a_name }}</p>
+                        {% if document_context.party_a_role %}<p class="text-xs text-slate-600 dark:text-slate-300">{{ document_context.party_a_role }}</p>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if document_context.party_b_name %}
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Party B</p>
+                        <p class="font-medium text-slate-900 dark:text-white text-sm">{{ document_context.party_b_name }}</p>
+                        {% if document_context.party_b_role %}<p class="text-xs text-slate-600 dark:text-slate-300">{{ document_context.party_b_role }}</p>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if document_context.effective_date %}
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Effective Date</p>
+                        <p class="font-medium text-slate-900 dark:text-white text-sm">{{ document_context.effective_date }}</p>
+                    </div>
+                    {% endif %}
+                    {% if document_context.contract_value %}
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Contract Value</p>
+                        <p class="font-medium text-slate-900 dark:text-white text-sm">{{ document_context.contract_currency or '$' }}{{ document_context.contract_value }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Clauses by Category -->
+            {% for category, cat_clauses in clauses_by_category.items() %}
+            <div id="category-{{ category }}" class="mb-6">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-primary rounded-full"></span>
+                    {{ category.replace('_', ' ').title() }}
+                </h2>
+                
+                {% for clause in cat_clauses %}
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 mb-3 clause-card border-l-4 
+                    {% if clause.risk_level == 'critical' %}border-red-600
+                    {% elif clause.risk_level == 'high' %}border-red-400
+                    {% elif clause.risk_level == 'medium' %}border-yellow-400
+                    {% else %}border-green-400{% endif %}">
+                    
+                    <!-- Clause Header -->
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1">
+                            <h3 class="text-base font-semibold text-slate-900 dark:text-white">
+                                {% if clause.clause_number %}{{ clause.clause_number }}: {% endif %}
+                                {{ clause.title }}
+                            </h3>
+                        </div>
+                        <span class="ml-3 px-2 py-0.5 text-[10px] font-bold rounded-full border uppercase tracking-wider
+                            {% if clause.risk_level == 'critical' %}bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
+                            {% elif clause.risk_level == 'high' %}bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800
+                            {% elif clause.risk_level == 'medium' %}bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800
+                            {% else %}bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800{% endif %}">
+                            {{ clause.risk_level }} RISK
+                        </span>
+                    </div>
+
+                    <!-- Plain English Explanation -->
+                    {% if clause.plain_english_explanation %}
+                    <div class="mb-3">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide flex items-center gap-1"><span class="material-icons text-xs text-primary">chat</span> What This Means</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{{ clause.plain_english_explanation }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Why It Matters -->
+                    {% if clause.why_it_matters %}
+                    <div class="mb-3">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide flex items-center gap-1"><span class="material-icons text-xs text-primary">help</span> Why It Matters</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{{ clause.why_it_matters }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Risk Explanation (for medium/high/critical) -->
+                    {% if clause.risk_level in ['medium', 'high', 'critical'] and clause.risk_explanation %}
+                    <div class="mb-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-3 border border-yellow-100 dark:border-yellow-900/30">
+                        <h4 class="text-xs font-bold text-yellow-800 dark:text-yellow-200 mb-1 uppercase tracking-wide flex items-center gap-1"><span class="material-icons text-xs">warning</span> Risk Analysis</h4>
+                        <p class="text-yellow-800 dark:text-yellow-300 text-xs">{{ clause.risk_explanation }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recommendations -->
+                    {% if clause.recommendations and clause.recommendations|length > 0 %}
+                    <div class="mb-3">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wide flex items-center gap-1"><span class="material-icons text-xs text-green-500">check_circle</span> Recommendations</h4>
+                        <ul class="list-disc list-inside space-y-0.5 text-sm text-slate-700 dark:text-slate-300">
+                            {% for rec in clause.recommendations %}
+                            <li>{{ rec }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Original Text (Collapsible) -->
+                    <details class="mt-3">
+                        <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-primary transition-colors select-none flex items-center gap-1">
+                            <span class="material-icons text-xs">expand_more</span>
+                            Show Original Legal Text
+                        </summary>
+                        <div class="mt-2 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg text-xs text-slate-600 dark:text-slate-400 italic border border-slate-100 dark:border-slate-700 font-mono leading-relaxed">
+                            {{ clause.original_text }}
+                            {% if clause.page_reference %}
+                            <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[10px] text-slate-400">Reference: {{ clause.page_reference }}</div>
+                            {% endif %}
+                        </div>
+                    </details>
+
+                    <!-- Actions -->
+                    <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex space-x-3">
+                        <button onclick="askQuestion({{ clause.id }})" class="text-xs text-primary hover:text-blue-600 font-medium flex items-center gap-1">
+                            <span class="material-icons text-xs">question_answer</span>
+                            Ask a Question
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <!-- Missing Clauses -->
+            {% if missing_clauses %}
+            <div id="missing-clauses" class="mb-6">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">⚠️ Recommended Clauses Not Found</h2>
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-5 border border-yellow-100 dark:border-yellow-900/30">
+                    <div class="space-y-3">
+                        {% for missing in missing_clauses %}
+                        <div class="border-b border-yellow-200 dark:border-yellow-800 pb-3 last:border-0">
+                            <h3 class="font-semibold text-slate-900 dark:text-white text-sm mb-1">{{ missing.clause_name }}</h3>
+                            <p class="text-xs text-slate-700 dark:text-slate-300 mb-1">{{ missing.description }}</p>
+                            {% if missing.why_important %}
+                            <p class="text-[10px] text-slate-600 dark:text-slate-400"><strong>Why Important:</strong> {{ missing.why_important }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Q&A Modal -->
+<div id="qa-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-6 border border-slate-200 dark:border-slate-700 w-11/12 md:w-1/2 shadow-2xl rounded-2xl bg-white dark:bg-slate-800">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Ask a Question About This Clause</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        
+        <div class="mb-4">
+            <textarea id="qa-input" rows="3" class="w-full rounded-lg border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary" placeholder="Type your question here..."></textarea>
+        </div>
+
+        <div class="mb-4">
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-2">Suggested questions:</p>
+            <div class="space-x-2 space-y-2">
+                <button onclick="setQuestion('Is this standard?')" class="inline-block px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">Is this standard?</button>
+                <button onclick="setQuestion('Can I negotiate this?')" class="inline-block px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">Can I negotiate this?</button>
+                <button onclick="setQuestion('What are the risks?')" class="inline-block px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">What are the risks?</button>
+            </div>
+        </div>
+
+        <div id="qa-answer" class="hidden mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
+            <h4 class="font-semibold text-blue-900 dark:text-blue-200 mb-2">Answer:</h4>
+            <p id="answer-text" class="text-sm text-blue-800 dark:text-blue-300"></p>
+            <p class="mt-2 text-xs text-blue-600 dark:text-blue-400 font-medium">⚠️ This is not legal advice. Consult a licensed attorney for legal guidance.</p>
+        </div>
+
+        <button id="ask-btn" onclick="submitQuestion()" class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors">
+            Ask Question
+        </button>
+    </div>
+</div>
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 768px) {
+        #sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 80vw;
+            max-width: 400px;
+            background: #fff;
+            z-index: 40;
+            transform: translateX(-100%);
+        }
+        .dark #sidebar {
+            background: #1e293b;
+        }
+        #sidebar.open {
+            transform: translateX(0);
+        }
+        #sidebar-overlay.show {
+            display: block;
+        }
+    }
+</style>
+
+<script>
+// Sidebar open/close for mobile
+function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebar-overlay').classList.add('show');
+    document.getElementById('sidebar-overlay').classList.remove('hidden');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('show');
+    document.getElementById('sidebar-overlay').classList.add('hidden');
+}
+// Show open button only on mobile
+function updateSidebarBtn() {
+    const openBtn = document.getElementById('open-sidebar-btn');
+    if (window.innerWidth < 768) {
+        openBtn.style.display = 'block';
+    } else {
+        openBtn.style.display = 'none';
+        closeSidebar();
+    }
+}
+window.addEventListener('resize', updateSidebarBtn);
+document.addEventListener('DOMContentLoaded', function() {
+    updateSidebarBtn();
+    document.getElementById('open-sidebar-btn').onclick = openSidebar;
+    document.getElementById('close-sidebar').onclick = closeSidebar;
+    document.getElementById('sidebar-overlay').onclick = closeSidebar;
+    // Open sidebar by default on desktop
+    if (window.innerWidth >= 768) {
+        document.getElementById('sidebar').classList.add('open');
+    }
+});
+</script>
+{% endblock %}

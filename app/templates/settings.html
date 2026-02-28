@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - LegalCheck{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto animate-fade-in">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Settings</h1>
+
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Profile</h2>
+        </div>
+        <div class="p-6">
+            <div class="flex items-center space-x-4">
+                <img class="h-16 w-16 rounded-full" src="{{ user.profile_picture or 'https://ui-avatars.com/api/?name=' + user.name }}" alt="{{ user.name }}">
+                <div>
+                    <p class="text-lg font-medium text-slate-900 dark:text-white">{{ user.name }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ user.email }}</p>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Member since {{ user.created_at.strftime('%B %Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Preferences</h2>
+        </div>
+        <div class="p-6 space-y-6">
+            <div>
+                <label class="flex items-center">
+                    <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-600 text-primary shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 bg-white dark:bg-slate-700">
+                    <span class="ml-2 text-sm text-slate-700 dark:text-slate-300">Show original legal text by default</span>
+                </label>
+            </div>
+
+            <div>
+                <label class="flex items-center">
+                    <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-600 text-primary shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 bg-white dark:bg-slate-700">
+                    <span class="ml-2 text-sm text-slate-700 dark:text-slate-300">Include visual aids in analysis</span>
+                </label>
+            </div>
+
+            <div>
+                <label class="flex items-center">
+                    <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-600 text-primary shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 bg-white dark:bg-slate-700">
+                    <span class="ml-2 text-sm text-slate-700 dark:text-slate-300">Email me when analysis is complete</span>
+                </label>
+            </div>
+
+            <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors animate-bounce">
+                Save Preferences
+            </button>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Account Actions</h2>
+        </div>
+        <div class="p-6 space-y-4">
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <button type="submit" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-bounce {
+        animation: bounce 0.7s infinite alternate;
+    }
+    @keyframes bounce {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-8px); }
+    }
+</style>
